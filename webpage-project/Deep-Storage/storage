@@ -1,0 +1,575 @@
+// --- Mission Counter Logic ---
+    // Functions to get/set mission counts for a user (local session only)
+    function getMissionCounts(username) {
+        return JSON.parse(localStorage.getItem('missionCounts_' + username) || '{}');
+    }
+function setMissionCounts(username, counts) {
+    localStorage.setItem('missionCounts_' + username, JSON.stringify(counts));
+}
+// Updates the mission counters in the UI for the current user
+function updateMissionCounters() {
+    const username = getCurrentUsername();
+    const counts = getMissionCounts(username);
+    document.querySelectorAll('.mission').forEach(mission => {
+        const missionKey = mission.getAttribute('data-mission');
+        const countSpan = mission.querySelector('.count-value');
+        countSpan.textContent = counts[missionKey] || 0;
+    });
+    updateMissionAddButtons();
+}
+
+
+// --- Mission Add/Remove and Save Logic ---
+// Handles adding/removing points for missions and saving user progress
+function resetSession() {
+    sessionPoints = 0;
+    sessionMissionCounts = {};
+    updateCounter();
+    updateMissionCounters();
+    updateMissionAddButtons();
+}
+
+document.querySelectorAll('.mission-add').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const username = getCurrentUsername();
+        if (!username) {
+            alert('Please enter your name before adding points.');
+            return;
+        }
+        const missionDiv = this.parentElement;
+        const points = parseInt(missionDiv.dataset.points, 10);
+        const missionKey = missionDiv.getAttribute('data-mission');
+        const limit = MISSION_LIMITS[missionKey];
+        const currentCount = sessionMissionCounts[missionKey] || 0;
+        if (limit !== undefined && currentCount >= limit) {
+            updateMissionAddButtons();
+            return;
+        }
+        sessionPoints += points;
+        sessionMissionCounts[missionKey] = currentCount + 1;
+        updateCounter();
+        updateMissionCounters();
+    });
+});
+
+document.querySelectorAll('.mission-subtract').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const username = getCurrentUsername();
+        if (!username) {
+            alert('Please enter your name before removing points.');
+            return;
+        }
+        const missionDiv = this.parentElement;
+        const points = parseInt(missionDiv.dataset.points, 10);
+        const missionKey = missionDiv.getAttribute('data-mission');
+        const currentCount = sessionMissionCounts[missionKey] || 0;
+        if (currentCount > 0) {
+            sessionPoints -= points;
+            if (sessionPoints < 0) sessionPoints = 0;
+            sessionMissionCounts[missionKey] = currentCount - 1;
+            updateCounter();
+            updateMissionCounters();
+        }
+    });
+});
+
+document.getElementById('add-point-btn').onclick = () => {
+    const username = getCurrentUsername();
+    if (!username) {
+        alert('Please enter your name.');
+        return;
+    }
+    // Save user and progress in one go
+    fetch('http://localhost:3001/api/add-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+    })
+    .then(() => {
+        return fetch('http://localhost:3001/api/save-user-progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, points: sessionPoints, missionCounts: sessionMissionCounts })
+        });
+    })
+    .then(res => res.json())
+    .then(data => {
+        updateLeaderboardDisplay();
+        document.getElementById('saved-overlay').style.display = 'flex';
+        resetSession();
+    })
+    .catch(err => {
+        console.error('Error saving user progress:', err);
+    });
+};
+
+document.getElementById('username').addEventListener('input', function() {
+    resetSession();
+});
+
+
+
+//*
+        // Leaderboard logic using localStorage
+        function getLeaderboard() {
+            return JSON.parse(localStorage.getItem('leaderboard') || '{}');
+        }
+        function setLeaderboard(lb) {
+            localStorage.setItem('leaderboard', JSON.stringify(lb));
+        }
+        function updateLeaderboardDisplay() {
+            fetch('http://localhost:3001/api/leaderboard')
+        .then(res => res.json())
+        .then(data => {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            data.forEach((row, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span style="font-weight:bold; margin-right:16px; border-right:2px solid #bcd0e5; padding-right:12px;">${idx + 1}</span>
+                                <span style="margin-left:12px;">${row.username}: ${row.points}</span>`;
+                leaderboardList.appendChild(li);
+            });
+        })
+        .catch(err => {
+            console.error('Error fetching leaderboard:', err);
+        });
+        }
+        updateLeaderboardDisplay();
+
+        // Counter logic
+        let count = 0;
+        const counterDiv = document.getElementById('counter');
+
+        // Helper to get current username
+        function getCurrentUsername() {
+            return document.getElementById('username').value.trim();
+        }
+
+        // Sync counter with leaderboard for current user
+        function syncCounterWithLeaderboard() {
+            const username = getCurrentUsername();
+            const leaderboard = getLeaderboard();
+            count = leaderboard[username] || 0;
+            counterDiv.textContent = count;
+        }
+
+       
+
+        // Call this function when username changes:
+        document.getElementById('username').addEventListener('input', function() {
+            const username = this.value.trim();
+            if (username) updateMissionCountersFromDB(username);
+        });
+
+        function updateMissionAddButtons() {
+            const username = getCurrentUsername();
+            const counts = getMissionCounts(username);
+            document.querySelectorAll('.mission').forEach(mission => {
+                const missionKey = mission.getAttribute('data-mission');
+                const limit = MISSION_LIMITS[missionKey];
+                const addBtn = mission.querySelector('.mission-add');
+                let limitBtn = mission.querySelector('.mission-limit-btn');
+                const currentCount = counts[missionKey] || 0;
+
+                if (limit !== undefined && currentCount >= limit) {
+                    // Hide Add button and show Limit Reached button
+                    if (addBtn) addBtn.style.display = 'none';
+                    if (!limitBtn) {
+                        limitBtn = document.createElement('button');
+                        limitBtn.className = 'mission-limit-btn';
+                        limitBtn.textContent = 'Limit Reached';
+                        limitBtn.disabled = true;
+                        limitBtn.style.marginLeft = '8px';
+                        mission.appendChild(limitBtn);
+                    }
+                    limitBtn.style.display = '';
+                } else {
+                    // Show Add button and hide Limit Reached button
+                    if (addBtn) addBtn.style.display = '';
+                    if (limitBtn) limitBtn.style.display = 'none';
+                }
+            });
+        }
+
+        // Set mission limits here: { "Mission Name": limit, ... }
+const MISSION_LIMITS = {
+    "Have A Drink": 10,
+    "Have A Shot": 5,
+    "Have A cocktail": 3,
+    "Have_A_Beer": 8,
+    "Dan on the cieling": 1,
+    "Have one Hundred Cigarrettes": 5,
+    "Vomited": 2,
+    "Speak over someone": 3,
+    "skull a drink": 4
+};
+
+let sessionPoints = 0;
+let sessionMissionCounts = {};
+
+function getCurrentUsername() {
+    return document.getElementById('username').value.trim();
+}
+
+function updateCounter() {
+    document.getElementById('counter').textContent = sessionPoints;
+}
+
+function updateMissionCounters() {
+    document.querySelectorAll('.mission').forEach(mission => {
+        const missionKey = mission.getAttribute('data-mission');
+        const countSpan = mission.querySelector('.count-value');
+        countSpan.textContent = sessionMissionCounts[missionKey] || 0;
+    });
+    updateMissionAddButtons();
+}
+
+function updateMissionAddButtons() {
+    document.querySelectorAll('.mission').forEach(mission => {
+        const missionKey = mission.getAttribute('data-mission');
+        const limit = MISSION_LIMITS[missionKey];
+        const addBtn = mission.querySelector('.mission-add');
+        let limitBtn = mission.querySelector('.mission-limit-btn');
+        const currentCount = sessionMissionCounts[missionKey] || 0;
+
+        if (limit !== undefined && currentCount >= limit) {
+            if (addBtn) addBtn.style.display = 'none';
+            if (!limitBtn) {
+                limitBtn = document.createElement('button');
+                limitBtn.className = 'mission-limit-btn';
+                limitBtn.textContent = 'Limit Reached';
+                limitBtn.disabled = true;
+                limitBtn.style.marginLeft = '8px';
+                mission.appendChild(limitBtn);
+            }
+            limitBtn.style.display = '';
+        } else {
+            if (addBtn) addBtn.style.display = '';
+            if (limitBtn) limitBtn.style.display = 'none';
+        }
+    });
+}
+
+function updateLeaderboardDisplay() {
+    fetch('http://localhost:3001/api/leaderboard')
+        .then(res => res.json())
+        .then(data => {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            data.forEach((row, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span style="font-weight:bold; margin-right:16px; border-right:2px solid #bcd0e5; padding-right:12px;">${idx + 1}</span>
+                                <span style="margin-left:12px;">${row.username}: ${row.points}</span>`;
+                leaderboardList.appendChild(li);
+            });
+        })
+        .catch(err => {
+            console.error('Error fetching leaderboard:', err);
+        });
+}
+
+function resetSession() {
+    sessionPoints = 0;
+    sessionMissionCounts = {};
+    updateCounter();
+    updateMissionCounters();
+    updateMissionAddButtons();
+}
+
+document.querySelectorAll('.mission-add').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const username = getCurrentUsername();
+        if (!username) {
+            alert('Please enter your name before adding points.');
+            return;
+        }
+        const missionDiv = this.parentElement;
+        const points = parseInt(missionDiv.dataset.points, 10);
+        const missionKey = missionDiv.getAttribute('data-mission');
+        const limit = MISSION_LIMITS[missionKey];
+        const currentCount = sessionMissionCounts[missionKey] || 0;
+        if (limit !== undefined && currentCount >= limit) {
+            updateMissionAddButtons();
+            return;
+        }
+        sessionPoints += points;
+        sessionMissionCounts[missionKey] = currentCount + 1;
+        updateCounter();
+        updateMissionCounters();
+    });
+});
+
+document.querySelectorAll('.mission-subtract').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const username = getCurrentUsername();
+        if (!username) {
+            alert('Please enter your name before removing points.');
+            return;
+        }
+        const missionDiv = this.parentElement;
+        const points = parseInt(missionDiv.dataset.points, 10);
+        const missionKey = missionDiv.getAttribute('data-mission');
+        const currentCount = sessionMissionCounts[missionKey] || 0;
+        if (currentCount > 0) {
+            sessionPoints -= points;
+            if (sessionPoints < 0) sessionPoints = 0;
+            sessionMissionCounts[missionKey] = currentCount - 1;
+            updateCounter();
+            updateMissionCounters();
+        }
+    });
+});
+
+
+// TESTED DIDNT SEEM TO HELP??
+document.getElementById('add-point-btn').onclick = () => {
+    const username = getCurrentUsername();
+    if (!username) {
+        alert('Please enter your name.');
+        return;
+    }
+    // Save user and progress in one go
+    fetch('http://localhost:3001/api/add-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+    })
+    .then(() => {
+        return fetch('http://localhost:3001/api/save-user-progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, points: sessionPoints, missionCounts: sessionMissionCounts })
+        });
+    })
+    .then(res => res.json())
+    .then(data => {
+        updateLeaderboardDisplay();
+        document.getElementById('saved-overlay').style.display = 'flex';
+        resetSession();
+    })
+    .catch(err => {
+        console.error('Error saving user progress:', err);
+    });
+};
+
+
+
+// I think below this is now redundant
+document.getElementById('continue-btn').onclick = () => {
+    document.getElementById('saved-overlay').style.display = 'none';
+};
+
+document.getElementById('username').addEventListener('input', function() {
+    resetSession();
+});
+
+document.querySelectorAll('.mission-category.dropdown-toggle').forEach(header => {
+    header.addEventListener('click', function() {
+        const parent = this.parentElement;
+        parent.classList.toggle('open');
+    });
+});
+// Removed duplicate declarations of firstDropdown and footer
+function updateFooterPosition() {
+    const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+    if (activeTab === 'home' || activeTab === 'description') {
+        footer.classList.add('footer-fixed');
+    } else {
+        footer.classList.remove('footer-fixed');
+    }
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(this.dataset.tab).classList.add('active');
+        updateFooterPosition();
+    });
+});
+window.addEventListener('DOMContentLoaded', () => {
+    updateFooterPosition();
+    updateLeaderboardDisplay();
+    resetSession();
+});
+
+
+//                  LEADERBOARD DISPLAY
+
+// --- Leaderboard Display ---
+// Fetches leaderboard data from the backend and updates the UI
+function updateLeaderboardDisplay() {
+    fetch('http://localhost:3001/api/leaderboard')
+        .then(res => res.json())
+        .then(data => {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            leaderboardList.innerHTML = '';
+            data.forEach((row, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span style="font-weight:bold; margin-right:16px; border-right:2px solid #bcd0e5; padding-right:12px;">${idx + 1}</span>
+                                <span style="margin-left:12px;">${row.username}: ${row.points}</span>`;
+                leaderboardList.appendChild(li);
+            });
+        })
+        .catch(err => {
+            console.error('Error fetching leaderboard:', err);
+        });
+}
+updateLeaderboardDisplay();
+
+// --- END: Removed legacy localStorage code and repeats ---
+//*/
+
+ /*=
+document.getElementById('add-point-btn').onclick = () => {
+    const username = getCurrentUsername();
+    if (!username) {
+        alert('Please enter your name.');
+        return;
+    }
+    // Save user and progress in one go
+    fetch('http://localhost:3001/api/add-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+    })
+    .then(() => {
+        return fetch('http://localhost:3001/api/save-user-progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, points: sessionPoints, missionCounts: sessionMissionCounts })
+        });
+    })
+    .then(res => res.json())
+    .then(data => {
+        updateLeaderboardDisplay();
+        document.getElementById('saved-overlay').style.display = 'flex';
+        resetSession();
+    })
+    .catch(err => {
+        console.error('Error saving user progress:', err);
+    });
+};
+
+*/
+
+
+
+// Function to read a value
+function readValue(table, column, username, callback) {
+    const sql = `SELECT ${column} FROM ${table} WHERE username = ?`;
+    db.get(sql, [username], (err, row) => {
+        if (err) return callback(err);
+        callback(null, row ? row[column] : null);
+    });
+}
+
+// Function to write a value
+function writeValue(table, column, username, value, callback) {
+    const sql = `UPDATE ${table} SET ${column} = ? WHERE username = ?`;
+    db.run(sql, [value, username], function(err) {
+        if (err) return callback(err);
+        callback(null, this.changes); // number of rows updated
+    });
+}
+
+// Example usage:
+const table = 'users';
+const column = 'Have_A_Beer';
+const username = 'Jade';
+
+// Read value
+readValue(table, column, username, (err, value) => {
+    if (err) return console.error('Read error:', err);
+    console.log(`Current value for ${username}:`, value);
+
+    // Write new value
+    const newValue = (value || 0) + 1;
+    writeValue(table, column, username, newValue, (err, changes) => {
+        if (err) return console.error('Write error:', err);
+        console.log(`Updated ${changes} row(s).`);
+    });
+});
+
+
+//HAVE_A_BEER
+// Save button: increment Have_A_Beer column for the current user
+/*
+document.getElementById('add-point-btn').onclick = function() {
+    const username = getCurrentUsername();
+    if (!username) {
+        alert('Please enter your name.');
+        return;
+    }
+    // Send request to backend to increment Have_A_Beer column for this user
+    fetch('http://localhost:3001/api/add-have-a-beer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+    })
+    .then(async res => {
+        // If response is not JSON, log the text for debugging
+        const contentType = res.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            const text = await res.text();
+            console.error('Unexpected response (not JSON):', text);
+            throw new Error('Server did not return JSON. Check backend endpoint and restart server.');
+        }
+        return res.json();
+    })
+    .then(data => {
+        // Optionally update UI or show a message
+        updateLeaderboardDisplay();
+        // Show the saved overlay
+        document.getElementById('saved-overlay').style.display = 'block';
+    })
+    .catch(err => {
+        alert('Error updating Have_A_Beer: ' + err.message);
+        console.error('Error updating Have_A_Beer:', err);
+    });
+};
+*/
+
+// Login function
+// Set initial button text for login
+    const saveBtn = document.getElementById('add-point-btn');
+    if (saveBtn) {
+        saveBtn.textContent = 'Login';
+    };
+function loginUser() {
+    const username = getCurrentUsername();
+    if (!username) {
+        alert('Please enter your name to log in.');
+        return;
+    }
+    
+    // Add user to database and fetch their mission counts
+    fetch('http://localhost:3001/api/add-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Successfully logged in
+        isLoggedIn = true;
+        document.body.classList.add('logged-in');
+        
+        // Update button text and functionality
+        const saveBtn = document.getElementById('add-point-btn');
+        saveBtn.textContent = 'Save Progress';
+        
+        // Load user's existing mission counts from database
+        updateMissionCountersFromDB();
+        
+        // Show missions tab
+        document.querySelector('.tab-btn[data-tab="tracking"]').style.display = '';
+        
+        alert(`Welcome, ${username}! You can now track your missions.`);
+    })
+    .catch(err => {
+        console.error('Login error:', err);
+        alert('Error logging in. Please try again.');
+    });
+}
+

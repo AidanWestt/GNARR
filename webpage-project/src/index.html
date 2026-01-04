@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Points Tracking</title>
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+    <header>
+        <h1>G.N.A.R Points</h1>
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="home">Home</button>
+           
+            <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+            <button class="tab-btn" data-tab="tracking">Missions</button>
+        </nav>
+    </header>
+    <main>
+        <!-- Home Page -->
+        <section id="home" class="tab-content active">
+            <div class="home-title">
+                <h1>G.N.A.R points</h1>
+            </div>
+            <h2 style="display: flex; flex-direction: column; align-items: center; margin-top: 10px;"> Welcome to my page. Take a seat </h2>
+            <h3>Welcome to G.N.A.R Points!!</h3>
+                <p style="margin-bottom:30px">So what are G.N.A.R points? basically if you do cool things you should get points, but if you do dumb or funny things you should get more points. The goal is to track how much life you are living. Best of luck and most importantly have fun!</p>
+            <h3>How to Play</h3>
+                <p>On the Missions page you will find a tonne of missions organised into categories. Enter your name in the box at the top and when you complete a mission hit add. If you accidentally hit the wrong one just use the remove. Notice that different missions have different amounts of points, some are harder, some are rarer. Some will have additional requirements like sending a photo to the groupchat whilst some are limited to only one offs. That does also mean most of them do not have a limit. </p>
+            <h3>Proof</h3>
+                <p style="margin-bottom:30px">While some missions require video or photographic proof, most are relying on the honour system. Please don't make me code any more than I have to to stop people I realllllly do not want to</p>
+            <h3>Important Stuff</h3>
+                 <p style="margin-bottom:80px"> Remember always act responsibly and within the limits of the law and any other ruling bodies, GNARR takes no responsibilities for your actions. Furthermore cheating, causing harm, getting told off by any authority will lead to points deduction or removal from the game entirely. Finally, this is for the culture, involve everyone and have fun</p>
+        
+                <p style="display: flex; flex-direction: column; align-items: center; margin-top: 10px;"> Big credit to Big Bird for doing this whole thing and inspiring me</p>
+            </section>
+        <!-- Leaderboard -->
+        <section id="leaderboard" class="tab-content">
+            <div class="leaderboard-header">
+                <h2>Leaderboard</h2>
+                <button id="refresh-leaderboard-btn" class="refresh-btn" title="Refresh Leaderboard">
+                    &#8635;
+                </button>
+            </div>
+            <div class="leaderboard-box">
+                <ol id="leaderboard-list"></ol>
+            </div>
+        </section>
+        <!-- Missions -->
+        <section id="tracking" class="tab-content">
+            <div class="user-input-box">
+                <input type="text" id="username" autocomplete="on" name="email" placeholder="Enter your name">
+                <button id="add-point-btn">Save</button>
+            </div>
+            <div class="counter-box" style="display: flex; flex-direction: column; align-items: center; margin-top: 10px;">
+                <h3 style="margin-bottom: 5px;">Points Counter</h3>
+
+                <p style="margin-bottom: 10px;">Add or subtract points for each mission below. Your session total is shown and can be saved to the leaderboard.</p>
+                <div id="counter" style="font-size: 2.5em; margin: 15px 0;">0</div>
+            </div>
+        <div id="missions-list" style="width: 100%; max-width: 1000px; margin-bottom: 48px;">
+            <!-- Drinking Activities Category -->
+            <div class="mission-category-dropdown">
+                <h3 class="mission-category dropdown-toggle">
+                    <span class="arrow">&#9654;</span> Drinking Activities
+                </h3>
+                <div class="dropdown-content">
+                    <div class="mission" data-points="1" data-mission="Have A Drink">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Have A Drink</span>
+                        <span class="mission-points">(1 pts)</span>
+                        <div class="description" style="display:none;">Consume any alcoholic beverage. If you don't drink alochol, caffeinated beverages will count</div>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+                            <div class="dropdown-content">
+                    <div class="mission" data-points="5" data-mission="Have A Shot">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Have A Shot</span>
+                        <div class="description" style="display:none;">Have a standard shot with an alcohol content of 35% or above. Does not count if you take multiple sips</div>
+                        <span class="mission-points">(5 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+                            <div class="dropdown-content">
+                    <div class="mission" data-points="3" data-mission="Have A Cocktail">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Have A Cocktail</span>
+                        <div class="description" style="display:none;">c'mon do I really have to define these</div>
+                        <span class="mission-points">(3 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+                            <div class="dropdown-content">
+                    <div class="mission" data-points="1" data-mission="Have_A_Beer">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Have A Beer</span>
+                        <div class="description" style="display:none;">Bottle, can or Pint. if you're drinking pots don't bother</div>
+                        <span class="mission-points">(1 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+                            <div class="dropdown-content">
+                    <div class="mission" data-points="7" data-mission="Skull A Drink">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Skull A Drink</span>
+                        <div class="description" style="display:none;">One Sip, One Drink. Or decently close attempt</div>
+                        <span class="mission-points">(7 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Physical Activities Category -->
+            <div class="mission-category-dropdown">
+                <h3 class="mission-category dropdown-toggle">
+                    <span class="arrow">&#9654;</span> Miscellaneous Activities
+                </h3>
+                <div class="dropdown-content">
+                    <div class="mission" data-points="20" data-mission="Dan On The Ceiling">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Tell Daniel R you saw him on the ceiling</span>
+                        <div class="description" style="display:none;">Bring it up as naturally as you can, you CANNOT explain why</div>
+                        <span class="mission-points">(20 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physical Activities Category -->
+            <div class="mission-category-dropdown">
+                <h3 class="mission-category dropdown-toggle">
+                    <span class="arrow">&#9654;</span> Physical Activities
+                </h3>
+                <div class="dropdown-content">
+                    <div class="mission" data-points="10" data-mission="Have One Hundred Cigarrettes">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Have One Hundred Cigarrettes</span>
+                        <div class="description" style="display:none;">At once</div>
+                        <span class="mission-points">(10 pts)</span>
+                        <button class="mission-add">Add</button>
+                        <button class="mission-subtract">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Penalty Category -->
+            <div class="mission-category-dropdown">
+                <h3 class="mission-category dropdown-toggle">
+                    <span class="arrow">&#9654;</span> Penalties </h3>
+                <div class="dropdown-content">
+                    <div class="mission" data-points="-30" data-mission="Vomited">
+                        <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                        <span class="mission-name">Vomited</span>
+                        <div class="description" style="display:none;">Long night huh?</div>
+                        <span class="mission-points">(-10 pts)</span>
+                        <button class="mission-add">Penalise</button>
+                        <button class="mission-subtract">Remove Penalty</button>
+                    </div>
+                </div>
+                 <div class="dropdown-content">
+                <div class="mission" data-points="-5" data-mission="Speak Over Someone">
+                    <span class="count-value" style="font-weight: 600; margin-right:10px;">0</span>
+                    <span class="mission-name">Speak Over Someone</span>
+                    <div class="description" style="display:none;">Double if it was a woman</div>
+                    <span class="mission-points">(-5 pts)</span>
+                    <button class="mission-add">Penalise</button>
+                    <button class="mission-subtract">Remove Penalty</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        </section>
+    </main>
+    <footer>
+        <p>&copy; Created By Aidan</p>
+    </footer>
+
+    <!-- Saved Overlay -->
+        <div id="saved-overlay" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; background: rgba(255,255,255,0.95); box-shadow: 0 4px 32px rgba(0,0,0,0.2); padding: 32px 48px; border-radius: 16px; font-size: 2rem; text-align: center;">
+            Saved!
+            <br><br>
+            <button id="continue-btn" style="margin-top: 16px; padding: 8px 24px; font-size: 1rem;">Continue</button>
+        </div>
+       
+        <script>
+        // Show overlay and blur background
+        function showSavedOverlay() {
+            document.getElementById('saved-overlay').style.display = 'block';
+            document.body.classList.add('overlay-active');
+        }
+        // Hide overlay and remove blur
+        document.getElementById('continue-btn').onclick = function() {
+            document.getElementById('saved-overlay').style.display = 'none';
+            document.body.classList.remove('overlay-active');
+        };
+        // Example: call showSavedOverlay() when save is successful
+        // showSavedOverlay();
+        </script>
+    </div>
+
+    <script src="scripts/main.js"></script>
+
+</body>
+</html>
