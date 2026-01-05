@@ -149,7 +149,7 @@ function loginUser() {
     }
     
     // Add user to database and fetch their mission counts
-    fetch('http://192.168.86.99:3001/api/add-user', {
+    fetch('/api/add-user', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username })
@@ -242,7 +242,7 @@ function saveUserProgress() {
                 // Positive session count - increment the database
                 for (let i = 0; i < sessionCount; i++) {
                     promises.push(
-                        fetch('http://192.168.86.99:3001/api/increment-mission', {
+                        fetch('/api/increment-mission', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ username, column: columnName })
@@ -253,7 +253,7 @@ function saveUserProgress() {
                 // Negative session count - decrement the database
                 for (let i = 0; i < Math.abs(sessionCount); i++) {
                     promises.push(
-                        fetch('http://192.168.86.99:3001/api/decrement-mission', {
+                        fetch('/api/decrement-mission', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ username, column: columnName })
@@ -304,7 +304,7 @@ document.getElementById('continue-btn').onclick = () => {
 
 // Function to fetch mission limits from the database
 function fetchMissionLimits() {
-    return fetch('http://192.168.86.99:3001/api/missions')
+    return fetch('/api/missions')
         .then(res => {
             if (!res.ok) {
                 console.warn('Error fetching mission limits:', res.status);
@@ -362,7 +362,7 @@ function updateMissionPointsFromDB(missions) {
 
 // Function to read a value from the backend
 function fetchUserMissionValue(username, column) {
-    return fetch(`http://192.168.86.99:3001/api/user-mission-counts?username=${encodeURIComponent(username)}`)
+    return fetch(`/api/user-mission-counts?username=${encodeURIComponent(username)}`)
         .then(res => {
             if (!res.ok) {
                 // If user doesn't exist or other server error, return 0
@@ -383,7 +383,7 @@ function fetchUserMissionValue(username, column) {
 
 // Function to write a value to the backend (example: increment mission value)
 function incrementUserMissionValue(username, column) {
-    return fetch(`http://192.168.86.99:3001/api/increment-mission`, {
+    return fetch(`/api/increment-mission`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, column })
@@ -550,7 +550,7 @@ async function calculateTotalPointsLocally() {
         }
         
         // Fetch all missions with their values from the database
-        const missionsResponse = await fetch('http://192.168.86.99:3001/api/missions');
+        const missionsResponse = await fetch('/api/missions');
         if (!missionsResponse.ok) {
             throw new Error('Failed to fetch missions');
         }
@@ -641,7 +641,7 @@ async function calculateAndUpdateUserPoints(username) {
 
     try {
         // Fetch all missions with their values from the database
-        const missionsResponse = await fetch('http://192.168.86.99:3001/api/missions');
+        const missionsResponse = await fetch('/api/missions');
         if (!missionsResponse.ok) {
             throw new Error('Failed to fetch missions');
         }
@@ -673,7 +673,7 @@ async function calculateAndUpdateUserPoints(username) {
         updateCounter();
         
         // Update the user's points in the database
-        const updateResponse = await fetch('http://192.168.86.99:3001/api/update-user-points', {
+        const updateResponse = await fetch('/api/update-user-points', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, points: totalPoints })
@@ -716,7 +716,7 @@ function updateCurrentUserPoints() {
 
 // Fetches leaderboard data from the backend and updates the UI
 function updateLeaderboardDisplay() {
-    fetch('http://192.168.86.99:3001/api/leaderboard')
+    fetch('/api/leaderboard')
         .then(res => res.json())
         .then(data => {
             const leaderboardList = document.getElementById('leaderboard-list');

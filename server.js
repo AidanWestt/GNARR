@@ -5,7 +5,7 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-const db = new sqlite3.Database('./webpage-project/src/scripts/gnarrpoints.db');
+const db = new sqlite3.Database(path.join(__dirname, 'webpage-project/src/scripts/gnarrpoints.db'));
 
 app.use(cors());
 app.use(bodyParser.json());
