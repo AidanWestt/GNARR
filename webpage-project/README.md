@@ -1,6 +1,6 @@
 # Webpage Project
 
-This project is a simple webpage that demonstrates the use of HTML, CSS, and JavaScript. It includes a structured layout, styling, and interactivity.
+This project aims to teach me some basics in webpage development and also make something both functional and fun
 
 ## Project Structure
 
